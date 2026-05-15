@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nongchat Performance Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">Performance</div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span> แดชบอร์ด
+    </a>
+    <a href="#" class="nav-item" onclick="showPage('record')">
+      <span class="nav-icon">📝</span> บันทึกข้อมูล
+    </a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- ===== PAGE: DASHBOARD ===== -->
+  <section id="page-dashboard" class="page active">
+    <div class="page-header">
+      <h1 class="page-title">Nongchat Seller</h1>
+      <div class="header-actions">
+        <select id="dateRangeSelect" class="date-select">
+          <option value="all">ทั้งหมด</option>
+          <option value="7">7 วันล่าสุด</option>
+          <option value="30">30 วันล่าสุด</option>
+        </select>
+        <button class="btn-refresh" onclick="loadDashboard()">🔄</button>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">TOTAL GMV / TOTAL ADS</div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-pct" id="kpi-total-pct">—</div>
+      </div>
+      <div class="kpi-card kpi-cyan">
+        <div class="kpi-label">STORE GMV / ADS STORE</div>
+        <div class="kpi-value" id="kpi-store">—</div>
+        <div class="kpi-pct" id="kpi-store-pct">—</div>
+      </div>
+      <div class="kpi-card kpi-purple">
+        <div class="kpi-label">LIVE GMV / ADS LIVE</div>
+        <div class="kpi-value" id="kpi-live">—</div>
+        <div class="kpi-pct" id="kpi-live-pct">—</div>
+      </div>
+      <div class="kpi-card kpi-teal">
+        <div class="kpi-label">ADS VDO CONTENT</div>
+        <div class="kpi-value" id="kpi-vdo">—</div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <div class="kpi-label">STORE / LIVE %</div>
+        <div class="kpi-value" id="kpi-ratio">—</div>
+      </div>
+      <div class="kpi-card kpi-indigo">
+        <div class="kpi-label">ROAS</div>
+        <div class="kpi-value" id="kpi-roas">—</div>
+      </div>
+    </div>
+
+    <!-- CHART + SIDE PANEL -->
+    <div class="bottom-grid">
+      <div class="chart-panel">
+        <div class="chart-title">GMV รายวัน</div>
+        <canvas id="gmvChart" height="220"></canvas>
+      </div>
+      <div class="side-panel">
+        <div class="side-card orange">
+          <div class="side-label">Nongchat Beauty Club</div>
+          <div class="side-val" id="beauty-club-gmv">—</div>
+          <hr class="side-hr"/>
+          <div class="side-label">Commission</div>
+          <div class="side-val orange-val" id="beauty-club-com">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE SESSION TABLE -->
+    <div class="table-panel">
+      <div class="table-header">
+        <span class="table-icon">📹</span>
+        <span class="table-title">Daily Live Session</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="liveTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Channel</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Employee</th>
+              <th>GMV Live Stream</th>
+              <th>Actual Sale</th>
+              <th>Commission</th>
+            </tr>
+          </thead>
+          <tbody id="liveTableBody">
+            <tr><td colspan="8" class="loading-row">กำลังโหลด...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAGE: RECORD ===== -->
+  <section id="page-record" class="page">
+    <div class="page-header">
+      <h1 class="page-title">บันทึกข้อมูล</h1>
+    </div>
+
+    <div class="record-grid">
+
+      <!-- FORM: ยอดขาย & Ads -->
+      <div class="form-panel">
+        <div class="form-panel-header">
+          <span>📅</span> บันทึกยอดขาย & Ads รายวัน
+        </div>
+        <div class="form-body">
+          <div class="field">
+            <label>วันที่</label>
+            <input type="date" id="rec-date" class="input-field"/>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>GMV Store</label>
+              <input type="number" id="rec-gmv-store" class="input-field" placeholder="0"/>
+            </div>
+            <div class="field">
+              <label>Ads Store</label>
+              <input type="number" id="rec-ads-store" class="input-field" placeholder="0"/>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Ads Live</label>
+              <input type="number" id="rec-ads-live" class="input-field" placeholder="0"/>
+            </div>
+            <div class="field">
+              <label>Ads VDO</label>
+              <input type="number" id="rec-ads-vdo" class="input-field" placeholder="0"/>
+            </div>
+          </div>
+          <button class="btn-blue" onclick="submitSalesRecord()">บันทึกยอดขายรายวัน</button>
+        </div>
+
+        <div class="form-panel-header orange-header" style="margin-top:20px">
+          <span>🧮</span> สรุปยอดเงิน
+        </div>
+        <div class="form-body">
+          <div class="field-row">
+            <div class="field">
+              <label>ACTUAL SALE</label>
+              <input type="number" id="rec-actual" class="input-field" placeholder="ยอดรวมจริง"/>
+            </div>
+            <div class="field">
+              <label>COMMISSION</label>
+              <input type="number" id="rec-commission" class="input-field" placeholder="ค่าคอม"/>
+            </div>
+          </div>
+          <button class="btn-orange" onclick="submitMoneyRecord()">บันทึกการเงินรายวัน</button>
+        </div>
+      </div>
+
+      <!-- FORM: Live Session -->
+      <div class="form-panel">
+        <div class="form-panel-header purple-header">
+          <span>📹</span> บันทึกรอบ Live
+        </div>
+        <div class="form-body">
+
+          <div class="sub-section">จัดการข้อมูลพื้นฐาน</div>
+          <div class="field-row">
+            <input type="text" id="new-employee" class="input-field" placeholder="ชื่อพนักงานใหม่..."/>
+            <button class="btn-small" onclick="addEmployee()">เพิ่มชื่อ</button>
+          </div>
+          <div class="field-row">
+            <input type="text" id="new-channel" class="input-field" placeholder="ชื่อช่องทางใหม่..."/>
+            <button class="btn-small" onclick="addChannel()">เพิ่มช่อง</button>
+          </div>
+
+          <div class="field">
+            <label>วันที่</label>
+            <input type="date" id="live-date" class="input-field"/>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Live Start Time</label>
+              <input type="time" id="live-start" class="input-field"/>
+            </div>
+            <div class="field">
+              <label>Live End Time</label>
+              <input type="time" id="live-end" class="input-field"/>
+            </div>
+          </div>
+          <div class="field">
+            <label>ช่องทาง</label>
+            <select id="live-channel" class="input-field">
+              <option>Nongchat Seller</option>
+              <option>Nongchat Beauty Club</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>GMV Live Stream</label>
+            <input type="number" id="live-gmv" class="input-field" placeholder="0"/>
+          </div>
+          <div class="field">
+            <label>เลือกพนักงาน (เลือกได้หลายคน)</label>
+            <div id="employee-checkboxes" class="checkbox-list">
+              <!-- dynamic -->
+            </div>
+          </div>
+          <button class="btn-purple" onclick="submitLiveRecord()">บันทึกรอบ Live</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
